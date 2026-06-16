@@ -94,6 +94,15 @@ export default function LoginPage() {
             <p className="text-center text-xs text-muted-foreground">
               By continuing, you agree to the terms of use of the e-ILP portal.
             </p>
+
+            <div className="border-t border-border pt-3 text-center">
+              <a
+                href="/auth"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Other sign-in options (OTP · eKYC · Face)
+              </a>
+            </div>
           </CardContent>
         </Card>
       </div>
