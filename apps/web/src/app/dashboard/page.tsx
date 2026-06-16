@@ -2,10 +2,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   Activity,
+  BarChart3,
+  Boxes,
+  ClipboardList,
   FilePlus2,
   FileText,
   LayoutDashboard,
+  Lock,
   LogOut,
+  Radar,
+  ScanLine,
+  ShieldCheck,
+  Siren,
+  Settings as SettingsIcon,
   UserRound,
 } from "lucide-react";
 import { auth, signOut } from "@/auth";
@@ -45,6 +54,18 @@ async function checkApiHealth(token?: string): Promise<HealthResult> {
     return { ok: false, error: err instanceof Error ? err.message : "Unreachable" };
   }
 }
+
+const modules = [
+  { title: "Command Centre", href: "/dashboard/command", icon: Radar },
+  { title: "Permit Review", href: "/dashboard/admin", icon: ClipboardList },
+  { title: "Police Queue", href: "/dashboard/police", icon: ShieldCheck },
+  { title: "Check Gate", href: "/gate", icon: ScanLine },
+  { title: "Enforcement / DTF", href: "/enforcement", icon: Siren },
+  { title: "Analytics / MIS", href: "/dashboard/analytics", icon: BarChart3 },
+  { title: "Audit Trail", href: "/dashboard/audit", icon: Boxes },
+  { title: "System Settings", href: "/dashboard/settings", icon: SettingsIcon },
+  { title: "Privacy & Consent", href: "/dashboard/consent", icon: Lock },
+];
 
 const quickActions = [
   {
@@ -238,6 +259,31 @@ export default async function DashboardPage() {
                 );
               })}
             </div>
+          </section>
+
+          {/* Modules */}
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold text-[#001f3f]">Modules</h3>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+              {modules.map(({ title, href, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="group flex items-center gap-3 rounded-xl border border-white/50 bg-white/70 p-4 shadow-sm backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#D4AF37]/50 hover:shadow-md"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#001f3f]/5 text-[#001f3f] transition-colors group-hover:bg-[#D4AF37]/20 group-hover:text-[#D4AF37]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="text-sm font-medium text-[#001f3f]">
+                    {title}
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Access depends on your role — modules you aren&rsquo;t authorised
+              for will show a permission notice.
+            </p>
           </section>
         </main>
       </div>
