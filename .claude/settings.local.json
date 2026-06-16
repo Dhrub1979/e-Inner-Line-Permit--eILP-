@@ -65,7 +65,9 @@
       "Bash(pnpm --filter api add -D @types/multer)",
       "Bash(pnpm --filter web add qrcode)",
       "Bash(pnpm --filter web add -D @types/qrcode)",
-      "Bash(pnpm --filter web add recharts)"
+      "Bash(pnpm --filter web add recharts)",
+      "Bash(make help *)",
+      "Bash(make ps *)"
     ]
   }
 }
