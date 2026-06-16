@@ -27,6 +27,7 @@ import {
 import { formatDate } from "@/lib/permit-status";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PermitTimeline } from "@/components/dashboard/permit-timeline";
+import { PermitQrCard } from "@/components/permit/permit-qr-card";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -320,6 +321,10 @@ export default function CitizenDashboardPage() {
                       history={detailQuery.data.statusHistory}
                       status={detailQuery.data.status}
                     />
+                    {(detailQuery.data.status === "APPROVED" ||
+                      detailQuery.data.status === "ACTIVE") && (
+                      <PermitQrCard permit={detailQuery.data} />
+                    )}
                   </div>
                 ) : (
                   <p className="py-8 text-center text-sm text-muted-foreground">

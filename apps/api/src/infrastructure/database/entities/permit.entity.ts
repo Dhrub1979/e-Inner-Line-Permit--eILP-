@@ -40,6 +40,18 @@ export interface StatusHistoryEntry {
   actor?: string;
 }
 
+export type DocumentCategory = 'passport' | 'photo' | 'supporting';
+
+export interface PermitDocument {
+  id: string;
+  category: DocumentCategory;
+  objectKey: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  uploadedAt: string;
+}
+
 /**
  * Inner Line Permit application record (persistence/ORM model — infrastructure layer).
  */
@@ -85,6 +97,10 @@ export class Permit {
   /** Ordered list of status transitions with timestamps (for the tracker). */
   @Column({ type: 'jsonb', default: () => "'[]'" })
   statusHistory!: StatusHistoryEntry[];
+
+  /** Uploaded documents (stored in MinIO; only object keys are kept here). */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  documents!: PermitDocument[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;

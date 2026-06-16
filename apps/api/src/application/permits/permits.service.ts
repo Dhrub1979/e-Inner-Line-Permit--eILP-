@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   Injectable,
@@ -8,10 +9,13 @@ import { In, Repository } from 'typeorm';
 import {
   Permit,
   PermitStatus,
+  type DocumentCategory,
+  type PermitDocument,
   type SponsorDetails,
   type StatusHistoryEntry,
   type TravelDetails,
 } from '../../infrastructure/database/entities/permit.entity';
+import { StorageService } from '../../infrastructure/storage/storage.service';
 import type { CreatePermitDto } from '../dtos/create-permit.dto';
 import type { ListPermitsQueryDto } from '../dtos/list-permits-query.dto';
 import {
@@ -39,8 +43,28 @@ export interface PermitResponse {
   updatedAt: Date;
 }
 
+export interface DocumentResponse {
+  id: string;
+  category: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  uploadedAt: string;
+}
+
 export interface PermitDetailResponse extends PermitResponse {
   statusHistory: StatusHistoryEntry[];
+  documents: DocumentResponse[];
+}
+
+export interface PermitVerification {
+  id: string;
+  applicantName: string;
+  status: PermitStatus;
+  valid: boolean;
+  validFrom: string;
+  validTo: string;
+  entryGate: string;
 }
 
 export interface PaginatedPermits {
@@ -63,6 +87,7 @@ export class PermitsService {
   constructor(
     @InjectRepository(Permit)
     private readonly permits: Repository<Permit>,
+    private readonly storage: StorageService,
   ) {}
 
   /* ------------------------------ Citizen ------------------------------ */
@@ -113,10 +138,7 @@ export class PermitsService {
       where: isOfficial ? { id } : { id, userId },
     });
     if (!permit) throw new NotFoundException('Permit application not found');
-    return {
-      ...this.toResponse(permit),
-      statusHistory: this.buildHistory(permit),
-    };
+    return this.toDetail(permit);
   }
 
   /* ------------------------------- Admin ------------------------------- */
@@ -198,10 +220,7 @@ export class PermitsService {
     }
 
     const saved = await this.permits.save(permit);
-    return {
-      ...this.toResponse(saved),
-      statusHistory: this.buildHistory(saved),
-    };
+    return this.toDetail(saved);
   }
 
   async policeVerify(
@@ -241,10 +260,7 @@ export class PermitsService {
     }
 
     const saved = await this.permits.save(permit);
-    return {
-      ...this.toResponse(saved),
-      statusHistory: this.buildHistory(saved),
-    };
+    return this.toDetail(saved);
   }
 
   async policeQueue(page: number, limit: number): Promise<PaginatedPermits> {
@@ -275,7 +291,93 @@ export class PermitsService {
     return { approved: permits.length };
   }
 
+  /* ------------------------- Documents / verify ----------------------- */
+
+  async addDocument(
+    userId: string,
+    id: string,
+    category: DocumentCategory,
+    file: {
+      buffer: Buffer;
+      originalname: string;
+      mimetype: string;
+      size: number;
+    },
+  ): Promise<PermitDetailResponse> {
+    const permit = await this.permits.findOne({ where: { id, userId } });
+    if (!permit) throw new NotFoundException('Permit application not found');
+
+    const docId = randomUUID();
+    const safeName = file.originalname.replace(/[^\w.-]/g, '_');
+    const objectKey = `permits/${id}/${category}/${docId}-${safeName}`;
+    await this.storage.upload(objectKey, file.buffer, file.mimetype);
+
+    const document: PermitDocument = {
+      id: docId,
+      category,
+      objectKey,
+      fileName: file.originalname,
+      contentType: file.mimetype,
+      size: file.size,
+      uploadedAt: new Date().toISOString(),
+    };
+    permit.documents = [...(permit.documents ?? []), document];
+    return this.toDetail(await this.permits.save(permit));
+  }
+
+  async getDocumentUrl(
+    userId: string,
+    id: string,
+    docId: string,
+    isOfficial: boolean,
+  ): Promise<{ url: string }> {
+    const permit = await this.permits.findOne({
+      where: isOfficial ? { id } : { id, userId },
+    });
+    if (!permit) throw new NotFoundException('Permit application not found');
+    const document = (permit.documents ?? []).find((d) => d.id === docId);
+    if (!document) throw new NotFoundException('Document not found');
+    return { url: await this.storage.getPresignedUrl(document.objectKey, 300) };
+  }
+
+  /** Public, minimal validity info for QR scan verification. */
+  async getPublicVerification(id: string): Promise<PermitVerification> {
+    const permit = await this.permits.findOne({ where: { id } });
+    if (!permit) throw new NotFoundException('Permit not found');
+    const now = new Date();
+    const notExpired =
+      now <= new Date(`${permit.travelDetails.exitDate}T23:59:59`);
+    const valid =
+      (permit.status === PermitStatus.APPROVED ||
+        permit.status === PermitStatus.ACTIVE) &&
+      notExpired;
+    return {
+      id: permit.id,
+      applicantName: permit.applicantName,
+      status: permit.status,
+      valid,
+      validFrom: permit.travelDetails.entryDate,
+      validTo: permit.travelDetails.exitDate,
+      entryGate: permit.travelDetails.entryGate,
+    };
+  }
+
   /* ------------------------------ Helpers ------------------------------ */
+
+  private toDetail(permit: Permit): PermitDetailResponse {
+    return {
+      ...this.toResponse(permit),
+      statusHistory: this.buildHistory(permit),
+      documents: (permit.documents ?? []).map((d) => ({
+        id: d.id,
+        category: d.category,
+        fileName: d.fileName,
+        contentType: d.contentType,
+        size: d.size,
+        uploadedAt: d.uploadedAt,
+      })),
+    };
+  }
 
   private async getOrThrow(id: string): Promise<Permit> {
     const permit = await this.permits.findOne({ where: { id } });

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -7,15 +8,20 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { DocumentCategory } from '../../infrastructure/database/entities/permit.entity';
 import { BulkApproveDto } from '../../application/dtos/bulk-approve.dto';
 import { CreatePermitDto } from '../../application/dtos/create-permit.dto';
 import { ListPermitsQueryDto } from '../../application/dtos/list-permits-query.dto';
@@ -121,6 +127,46 @@ export class PermitsController {
     @Body() dto: PoliceVerificationDto,
   ): Promise<PermitDetailResponse> {
     return this.permits.policeVerify(id, user.sub, dto);
+  }
+
+  /* ---------------------------- Documents ----------------------------- */
+
+  @Post(':id/documents')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload a document for a permit (owner only)' })
+  uploadDocument(
+    @CurrentUser() user: KeycloakJwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body('category') category: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<PermitDetailResponse> {
+    if (!file) throw new BadRequestException('A file is required');
+    const allowed = ['passport', 'photo', 'supporting'];
+    if (!allowed.includes(category)) {
+      throw new BadRequestException('Invalid document category');
+    }
+    return this.permits.addDocument(
+      user.sub,
+      id,
+      category as DocumentCategory,
+      file,
+    );
+  }
+
+  @Get(':id/documents/:docId/url')
+  @ApiOperation({ summary: 'Presigned URL to view/download a document' })
+  documentUrl(
+    @CurrentUser() user: KeycloakJwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('docId') docId: string,
+  ): Promise<{ url: string }> {
+    const roles = user.realm_access?.roles ?? [];
+    const isOfficial = roles.some(
+      (role) =>
+        (ADMIN_ROLES as string[]).includes(role) || role === ROLES.POLICE,
+    );
+    return this.permits.getDocumentUrl(user.sub, id, docId, isOfficial);
   }
 
   /* ------------------------------ Detail ------------------------------ */

@@ -44,6 +44,15 @@ export interface PaginatedPermits {
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
 
+export interface PermitDocument {
+  id: string;
+  category: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  uploadedAt: string;
+}
+
 export interface PermitDetail extends PermitSummary {
   dob: string;
   gender: string;
@@ -55,6 +64,17 @@ export interface PermitDetail extends PermitSummary {
     sponsorContact: string;
   };
   statusHistory: StatusHistoryEntry[];
+  documents: PermitDocument[];
+}
+
+export interface PermitVerification {
+  id: string;
+  applicantName: string;
+  status: PermitStatus;
+  valid: boolean;
+  validFrom: string;
+  validTo: string;
+  entryGate: string;
 }
 
 export interface PermitStats {
@@ -148,6 +168,45 @@ export function getMyApplications(
 
 export function getPermit(id: string, token?: string): Promise<PermitDetail> {
   return request<PermitDetail>(`/api/v1/permits/${id}`, token);
+}
+
+export async function uploadPermitDocument(
+  permitId: string,
+  file: File,
+  category: "passport" | "photo" | "supporting",
+  token?: string,
+): Promise<PermitDetail> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("category", category);
+  const response = await fetch(
+    `${API_URL}/api/v1/permits/${permitId}/documents`,
+    {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Upload failed (HTTP ${response.status}).`);
+  }
+  return (await response.json()) as PermitDetail;
+}
+
+export function getDocumentUrl(
+  permitId: string,
+  docId: string,
+  token?: string,
+): Promise<{ url: string }> {
+  return request<{ url: string }>(
+    `/api/v1/permits/${permitId}/documents/${docId}/url`,
+    token,
+  );
+}
+
+/** Public — no auth (QR-scan verification). */
+export function getPermitVerification(id: string): Promise<PermitVerification> {
+  return request<PermitVerification>(`/api/v1/permits/${id}/verify`);
 }
 
 /* -------------------------------- Admin -------------------------------- */

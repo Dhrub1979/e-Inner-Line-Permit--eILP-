@@ -36,7 +36,7 @@ import {
   type PersistedPermitData,
 } from "@/lib/validations/permit";
 import { usePermitApplicationStore } from "@/lib/stores/permit-application.store";
-import { createPermit } from "@/lib/api/permits";
+import { createPermit, uploadPermitDocument } from "@/lib/api/permits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -169,6 +169,17 @@ export default function ApplyPage() {
         },
         session?.accessToken,
       );
+      // Upload documents to MinIO (best-effort; submission already succeeded).
+      try {
+        const passport = values.passport?.[0];
+        const photo = values.photo?.[0];
+        if (passport)
+          await uploadPermitDocument(permit.id, passport, "passport", session?.accessToken);
+        if (photo)
+          await uploadPermitDocument(permit.id, photo, "photo", session?.accessToken);
+      } catch {
+        toast.warning("Documents could not be uploaded — you can add them later.");
+      }
       setApplicantName(values.fullName);
       setReference(permit.id);
       setSubmitted(true);
