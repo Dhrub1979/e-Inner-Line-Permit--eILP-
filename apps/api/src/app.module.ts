@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
+import { AnalyticsModule } from './presentation/analytics/analytics.module';
 import { EnforcementModule } from './presentation/enforcement/enforcement.module';
 import { GateModule } from './presentation/gate/gate.module';
 import { HealthModule } from './presentation/health/health.module';
@@ -18,6 +19,7 @@ import { PermitsModule } from './presentation/permits/permits.module';
     PermitsModule,
     GateModule,
     EnforcementModule,
+    AnalyticsModule,
   ],
 })
 export class AppModule {}
