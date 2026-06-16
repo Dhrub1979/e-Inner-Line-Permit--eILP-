@@ -67,7 +67,9 @@
       "Bash(pnpm --filter web add -D @types/qrcode)",
       "Bash(pnpm --filter web add recharts)",
       "Bash(make help *)",
-      "Bash(make ps *)"
+      "Bash(make ps *)",
+      "Bash(python3 -c \"import yaml,sys; yaml.safe_load\\(open\\('.github/workflows/ci.yml'\\)\\); print\\('✓ ci.yml is valid YAML'\\)\")",
+      "Bash(echo \"EXIT=$?\")"
     ]
   }
 }
