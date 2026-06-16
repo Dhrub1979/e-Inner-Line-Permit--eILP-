@@ -1,8 +1,10 @@
 import {
+  BadgeCheck,
   CheckCircle2,
   Clock,
   FileEdit,
   Send,
+  ShieldCheck,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -11,21 +13,22 @@ export type PermitStatus =
   | "DRAFT"
   | "SUBMITTED"
   | "UNDER_REVIEW"
+  | "POLICE_VERIFIED"
   | "APPROVED"
+  | "ACTIVE"
   | "REJECTED";
 
 export interface StatusHistoryEntry {
   status: PermitStatus;
   timestamp: string;
   note?: string;
+  actor?: string;
 }
 
 interface StatusConfig {
   label: string;
   icon: LucideIcon;
-  /** Badge classes (background + text + ring). */
   badge: string;
-  /** Solid dot/marker background (used in the timeline). */
   dot: string;
 }
 
@@ -48,11 +51,23 @@ export const PERMIT_STATUS_CONFIG: Record<PermitStatus, StatusConfig> = {
     badge: "bg-amber-50 text-amber-800 ring-amber-600/30",
     dot: "bg-[#D4AF37]",
   },
+  POLICE_VERIFIED: {
+    label: "Police Verified",
+    icon: ShieldCheck,
+    badge: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
+    dot: "bg-indigo-500",
+  },
   APPROVED: {
     label: "Approved",
     icon: CheckCircle2,
     badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
     dot: "bg-emerald-500",
+  },
+  ACTIVE: {
+    label: "Active",
+    icon: BadgeCheck,
+    badge: "bg-green-50 text-green-700 ring-green-600/20",
+    dot: "bg-green-600",
   },
   REJECTED: {
     label: "Rejected",
@@ -69,7 +84,7 @@ export interface TimelineStage {
   timestamp?: string;
 }
 
-/** Build the canonical 3-stage tracker from a permit's status history. */
+/** Build the canonical tracker (5-stage happy path; rejection is terminal). */
 export function buildTimeline(
   history: StatusHistoryEntry[],
   current: PermitStatus,
@@ -78,7 +93,7 @@ export function buildTimeline(
   const order: PermitStatus[] =
     current === "REJECTED"
       ? ["SUBMITTED", "UNDER_REVIEW", "REJECTED"]
-      : ["SUBMITTED", "UNDER_REVIEW", "APPROVED"];
+      : ["SUBMITTED", "UNDER_REVIEW", "POLICE_VERIFIED", "APPROVED", "ACTIVE"];
   return order.map((status) => ({
     status,
     reached: reached.has(status),

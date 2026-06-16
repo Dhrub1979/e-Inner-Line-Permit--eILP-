@@ -12,7 +12,9 @@ export enum PermitStatus {
   DRAFT = 'DRAFT',
   SUBMITTED = 'SUBMITTED',
   UNDER_REVIEW = 'UNDER_REVIEW',
+  POLICE_VERIFIED = 'POLICE_VERIFIED',
   APPROVED = 'APPROVED',
+  ACTIVE = 'ACTIVE',
   REJECTED = 'REJECTED',
 }
 
@@ -34,6 +36,8 @@ export interface StatusHistoryEntry {
   status: PermitStatus;
   timestamp: string;
   note?: string;
+  /** Keycloak sub of the officer who made the transition (if not the citizen). */
+  actor?: string;
 }
 
 /**
@@ -73,6 +77,10 @@ export class Permit {
 
   @Column({ type: 'enum', enum: PermitStatus, default: PermitStatus.SUBMITTED })
   status!: PermitStatus;
+
+  /** Set during police verification when the applicant matches a watchlist. */
+  @Column({ type: 'boolean', default: false })
+  watchlistHit!: boolean;
 
   /** Ordered list of status transitions with timestamps (for the tracker). */
   @Column({ type: 'jsonb', default: () => "'[]'" })

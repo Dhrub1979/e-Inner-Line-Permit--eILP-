@@ -59,7 +59,8 @@
       "Bash(pnpm --filter api add -D @types/passport @types/passport-jwt)",
       "Bash(pnpm --filter web add next-auth@beta react-hook-form @hookform/resolvers zod @radix-ui/react-select @radix-ui/react-label @radix-ui/react-progress @radix-ui/react-slot lucide-react zustand @tanstack/react-query @tanstack/react-table sonner class-variance-authority clsx tailwind-merge)",
       "Bash(rm -f apps/api/src/main.ts apps/api/src/app.module.ts apps/api/test/app.e2e-spec.ts apps/web/src/app/layout.tsx apps/web/src/app/page.tsx apps/web/src/app/globals.css apps/web/public/*.svg)",
-      "Bash(mkdir -p \"apps/web/src/app/\\(main\\)\" \"apps/web/src/app/dashboard/citizen\" apps/web/src/app/login apps/web/src/app/apply \"apps/web/src/app/api/auth/[...nextauth]\" apps/web/src/components/ui apps/web/src/components/layout apps/web/src/components/providers apps/web/src/components/dashboard apps/web/src/lib/validations apps/web/src/lib/stores apps/web/src/lib/api apps/web/src/types)"
+      "Bash(mkdir -p \"apps/web/src/app/\\(main\\)\" \"apps/web/src/app/dashboard/citizen\" apps/web/src/app/login apps/web/src/app/apply \"apps/web/src/app/api/auth/[...nextauth]\" apps/web/src/components/ui apps/web/src/components/layout apps/web/src/components/providers apps/web/src/components/dashboard apps/web/src/lib/validations apps/web/src/lib/stores apps/web/src/lib/api apps/web/src/types)",
+      "Bash(python3 /tmp/provision_roles.py)"
     ]
   }
 }
