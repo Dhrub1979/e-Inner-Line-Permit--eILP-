@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
+import { EnforcementModule } from './presentation/enforcement/enforcement.module';
+import { GateModule } from './presentation/gate/gate.module';
 import { HealthModule } from './presentation/health/health.module';
 import { MeModule } from './presentation/me/me.module';
 import { PermitsModule } from './presentation/permits/permits.module';
@@ -14,6 +16,8 @@ import { PermitsModule } from './presentation/permits/permits.module';
     HealthModule,
     MeModule,
     PermitsModule,
+    GateModule,
+    EnforcementModule,
   ],
 })
 export class AppModule {}

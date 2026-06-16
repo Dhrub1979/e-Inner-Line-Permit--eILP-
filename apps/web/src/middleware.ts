@@ -6,5 +6,10 @@ import authConfig from "@/auth.config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/apply/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/apply/:path*",
+    "/gate/:path*",
+    "/enforcement/:path*",
+  ],
 };

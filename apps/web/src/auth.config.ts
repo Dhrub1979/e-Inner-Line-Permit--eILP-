@@ -20,7 +20,12 @@ export default {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const protectedPrefixes = ["/dashboard", "/apply"];
+      const protectedPrefixes = [
+        "/dashboard",
+        "/apply",
+        "/gate",
+        "/enforcement",
+      ];
       const isProtected = protectedPrefixes.some((prefix) =>
         nextUrl.pathname.startsWith(prefix),
       );

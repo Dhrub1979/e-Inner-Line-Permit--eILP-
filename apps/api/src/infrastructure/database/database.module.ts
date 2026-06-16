@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InitPermits1750000000000 } from './migrations/1750000000000-InitPermits';
+import { GateAndIncidents1750000001000 } from './migrations/1750000001000-GateAndIncidents';
 
 /**
  * Infrastructure adapter: PostgreSQL via TypeORM.
@@ -18,7 +19,7 @@ import { InitPermits1750000000000 } from './migrations/1750000000000-InitPermits
         url: config.get<string>('DATABASE_URL'),
         autoLoadEntities: true,
         synchronize: config.get<string>('DB_SYNCHRONIZE') === 'true',
-        migrations: [InitPermits1750000000000],
+        migrations: [InitPermits1750000000000, GateAndIncidents1750000001000],
         migrationsRun: config.get<string>('DB_MIGRATIONS_RUN') === 'true',
         logging: config.get<string>('DB_LOGGING') === 'true',
         retryAttempts: 5,
