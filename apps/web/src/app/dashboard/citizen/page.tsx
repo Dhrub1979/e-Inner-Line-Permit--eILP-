@@ -135,12 +135,25 @@ export default function CitizenDashboardPage() {
               </h1>
             </div>
           </div>
-          <Button asChild variant="secondary" size="sm" className="gap-2">
-            <Link href="/apply">
-              <Plus className="h-4 w-4" />
-              Apply New Permit
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="gap-2 text-white hover:bg-white/10 hover:text-white"
+            >
+              <Link href="/dashboard">
+                <LayoutGrid className="h-4 w-4" />
+                All Modules
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm" className="gap-2">
+              <Link href="/apply">
+                <Plus className="h-4 w-4" />
+                Apply New Permit
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 

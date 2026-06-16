@@ -78,7 +78,7 @@ export default function LoginPage() {
             <form
               action={async () => {
                 "use server";
-                await signIn("keycloak", { redirectTo: "/dashboard/citizen" });
+                await signIn("keycloak", { redirectTo: "/dashboard" });
               }}
             >
               <Button type="submit" size="lg" className="w-full gap-2">
