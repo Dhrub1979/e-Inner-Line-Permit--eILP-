@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Tailwind v4 loads the legacy-style theme mapping (semantic color tokens). */
+@config "../../tailwind.config.ts";
+
+/*
+ * =============================================================================
+ * e-ILP Design System — Navy & Gold
+ *   Primary   : Deep Navy  ~ #001f3f  (hsl 210 100% 12%)
+ *   Secondary : Gold/Amber ~ #D4AF37  (hsl 46 65% 52%)
+ * Values are HSL channel triplets consumed via hsl(var(--x)) in tailwind.config.ts.
+ * =============================================================================
+ */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 210 40% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 40% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 40% 12%;
+
+    --primary: 210 100% 12%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 46 65% 52%;
+    --secondary-foreground: 210 100% 12%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 40%;
+
+    --accent: 46 65% 52%;
+    --accent-foreground: 210 100% 12%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 46 65% 52%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 210 100% 6%;
+    --foreground: 0 0% 95%;
+
+    --card: 210 80% 9%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 210 80% 9%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 46 65% 52%;
+    --primary-foreground: 210 100% 10%;
+
+    --secondary: 210 50% 18%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 210 40% 16%;
+    --muted-foreground: 210 20% 65%;
+
+    --accent: 46 65% 52%;
+    --accent-foreground: 210 100% 10%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 210 40% 20%;
+    --input: 210 40% 20%;
+    --ring: 46 65% 52%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+}
